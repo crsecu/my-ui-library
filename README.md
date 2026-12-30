@@ -2,7 +2,7 @@
 
 A small library of reusable React + TypeScript components, documented in Storybook with their variants and interactive states.
 
-**[Live Storybook](YOUR-STORYBOOK-URL)**
+**[Live Storybook](https://crsecu-ui-library.vercel.app)**
 
 ![Storybook screenshot](./docs/storybook.png)
 
@@ -47,7 +47,7 @@ It isn't tied to any API endpoint, so it works with any request that returns a `
 
 ## Testing
 
-Unit tests check that each component renders the right UI for its state. For `AsyncContent`, tests confirm:
+Every component has unit tests that check it renders the right UI for each state. For `AsyncContent`, tests confirm:
 
 - The correct UI renders for each request state
 - `status` and `data` are passed to the results content
@@ -62,8 +62,9 @@ npm install
 npm run storybook
 ```
 
-Run the tests:
+Run the tests (some run in a headless browser, so install Playwright's Chromium once first):
 
 ```bash
+npx playwright install chromium
 npm test
 ```
