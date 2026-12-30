@@ -1,73 +1,69 @@
-# React + TypeScript + Vite
+# React UI Component Library
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small library of reusable React + TypeScript components, documented in Storybook with their variants and interactive states.
 
-Currently, two official plugins are available:
+**[Live Storybook](YOUR-STORYBOOK-URL)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+![Storybook screenshot](./docs/storybook.png)
 
-## React Compiler
+## Components
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Component | What it does |
+| --- | --- |
+| `AsyncContent` | A UI boundary for async requests: shows a loader, an error state, or the results based on the request `status`. Supports custom error and results components. |
+| `Button` | Reusable button with variants and an optional loading state |
+| `Loader` | Mini loader, sized to fit inside buttons |
+| `Input` | Text input with label; error messages appear in a tooltip |
+| `Select` | Dropdown select with built-in search |
+| `Modal` | Dialog that opens over the page, with support for nested modals |
+| `Tooltip` | Small hint shown on hover or focus |
+| `ErrorDisplay` | Consistent way to show error messages |
 
-## Expanding the ESLint configuration
+## Featured: AsyncContent
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Most screens that fetch data repeat the same logic: show a loader, handle errors, then render the results. `AsyncContent` puts that logic in one place.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```tsx
+const { status, data, error } = useApiRequest(fetchUsers);
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+<AsyncContent status={status} data={data} error={error}>
+  {({ data }) => <UserList users={data} />}
+</AsyncContent>
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+| Request status | What renders |
+| --- | --- |
+| Initial / loading | Loader |
+| Error | Default error UI, or a custom `errorComponent` (receives `error`) |
+| Completed | `children`, or a custom `resultsComponent` (receives `status` and `data`) |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+It isn't tied to any API endpoint, so it works with any request that returns a `status`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Tech stack
+
+- React, TypeScript
+- Storybook for documentation and visual testing
+- Vitest + React Testing Library for unit tests
+
+## Testing
+
+Unit tests check that each component renders the right UI for its state. For `AsyncContent`, tests confirm:
+
+- The correct UI renders for each request state
+- `status` and `data` are passed to the results content
+- `error` is passed to a custom error component
+
+## Run it locally
+
+```bash
+git clone https://github.com/crsecu/my-ui-library.git
+cd my-ui-library
+npm install
+npm run storybook
+```
+
+Run the tests:
+
+```bash
+npm test
 ```
